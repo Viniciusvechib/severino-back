@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model avisos {
+  id            Int         @id @default(autoincrement())
+  nome          String      @db.VarChar(255)
+  condominio_id Int
+  conteudo      String
+  anexo         String?     @db.VarChar(255)
+  dataHora      DateTime    @default(now())
+  condominio    condominios @relation(fields: [condominio_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "avisos_fk2")
+}
+
+model condominios { 
+  id       Int        @id @default(autoincrement())
+  nome     String     @db.VarChar(255)
+  avisos   avisos[]
+  espacos  espacos[]
+  usuarios usuarios[]
+}
+
+model encomendas {
+  id          Int      @id @default(autoincrement())
+  nome        String   @db.VarChar(255)
+  usuario_id  Int
+  observacao  String?  @db.VarChar(255)
+  status      String   @default("aguardando") @db.VarChar(255)
+  recebido_id Int
+  imagem      String?  @db.VarChar(255)
+  dataHora    DateTime @default(now())
+  pertence    usuarios @relation("encomendas_usuario_idTousuarios", fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "encomendas_fk2")
+  recebidoPor usuarios @relation("encomendas_recebido_idTousuarios", fields: [recebido_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "encomendas_fk5")
+}
+
+model espacos {
+  id            Int         @id @default(autoincrement())
+  nome          String      @db.VarChar(255)
+  condominio_id Int
+  condominio    condominios @relation(fields: [condominio_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "espacos_fk2")
+  reservas      reservas[]
+}
+
+model reservas {
+  id              Int      @id @default(autoincrement())
+  data            String   @db.VarChar(10)
+  horario_inicial String   @db.VarChar(10)
+  horario_final   String   @db.VarChar(10)
+  espaco_id       Int
+  status          String   @default("Pendente") @db.VarChar(255)
+  usuario_id      Int
+  espaco          espacos  @relation(fields: [espaco_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "reservas_fk3")
+  usuario         usuarios @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "reservas_fk4")
+}
+
+model usuarios {
+  id            Int          @id @default(autoincrement())
+  nome          String       @db.VarChar(255)
+  email         String       @db.VarChar(255)
+  senha         String       @db.VarChar(255)
+  condominio_id Int
+  nivel_id      Int
+  foto          String?      @db.VarChar(255)
+  pertence      encomendas[] @relation("encomendas_usuario_idTousuarios")
+  recebidoPor   encomendas[] @relation("encomendas_recebido_idTousuarios")
+  reservas      reservas[]
+  nivel         niveis       @relation(fields: [nivel_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "usuarios_fk15")
+  condominio    condominios  @relation(fields: [condominio_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "usuarios_fk4")
+  visitantes    visitantes[]
+}
+
+model visitantes {
+  id         Int      @id @default(autoincrement())
+  nome       String   @db.VarChar(255)
+  cpf        String?  @db.VarChar(15)
+  tipo       String   @db.VarChar(255)
+  foto       String?  @db.VarChar(255)
+  usuario_id Int
+  usuario    usuarios @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "visitantes_fk5")
+}
+
+model niveis {
+  id       Int        @id @default(autoincrement())
+  nome     String     @db.VarChar(255)
+  usuarios usuarios[]
+}
